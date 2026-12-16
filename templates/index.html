@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Уведомления</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='form.js') }}" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-inner">
+      <span class="app-name">Уведомления</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="form-title">
+      <h1 id="form-title">Новое уведомление</h1>
+      {% set telegram = values.get('channel') == 'telegram' %}
+      <form method="post" enctype="multipart/form-data" id="notification">
+        <div class="pair">
+          <div class="field">
+            <label for="channel">Канал отправки</label>
+            <select id="channel" name="channel">
+              <option value="email" {% if not telegram %}selected{% endif %}>Электронная почта</option>
+              <option value="telegram" {% if telegram %}selected{% endif %}>Telegram</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="recipient">Получатель</label>
+            <input id="recipient" name="recipient" type="{{ 'text' if telegram else 'email' }}"
+                   value="{{ values.get('recipient', '') }}" required maxlength="254"
+                   placeholder="{{ 'Chat ID или @имя канала' if telegram else 'name@example.com' }}"
+                   autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="field" id="subject-field" {% if telegram %}hidden{% endif %}>
+          <label for="subject">Тема письма</label>
+          <input id="subject" name="subject" type="text" value="{{ values.get('subject', '') }}"
+                 maxlength="200" {% if telegram %}disabled{% else %}required{% endif %}>
+        </div>
+
+        <div class="field">
+          <label for="message">Сообщение</label>
+          <textarea id="message" name="message" rows="5" required aria-describedby="message-hint">{{ values.get('message', '') }}</textarea>
+          <small id="message-hint" hidden></small>
+        </div>
+
+        <div class="field">
+          <label for="attachment">Вложение</label>
+          <input id="attachment" name="attachment" type="file" aria-describedby="file-hint">
+          <small id="file-hint">Один файл, до 8 МБ.</small>
+        </div>
+
+        <button type="submit" id="send-button">Отправить</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
