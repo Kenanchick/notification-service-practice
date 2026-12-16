@@ -103,7 +103,7 @@ def send_telegram(notification: Notification, telegram: TelegramSettings, timeou
     except requests.RequestException:
         return Result("error", "Не удалось выполнить запрос к Telegram. Проверьте подключение и адрес API.")
 
-    if isinstance(answer, dict) and response.ok and answer.get("ok") is True:
+    if isinstance(answer, dict) and 200 <= response.status_code < 300 and answer.get("ok") is True:
         return Result("sent", "Telegram принял сообщение.")
     details = {
         400: "Telegram отклонил запрос. Проверьте Chat ID и запустите чат с ботом.",
