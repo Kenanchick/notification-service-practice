@@ -1,0 +1,14 @@
+mode = "demo"
+timeout = 15
+
+[smtp]
+host = ""
+port = 587
+security = "starttls"
+sender = ""
+username = ""
+password = ""
+
+[telegram]
+token = ""
+api_url = "https://api.telegram.org"

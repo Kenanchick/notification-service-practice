@@ -11,14 +11,25 @@
   <header class="header">
     <div class="wrap header-inner">
       <span class="app-name">Уведомления</span>
+      <span class="mode">{{ 'Демонстрационный режим' if mode == 'demo' else 'Реальная отправка' }}</span>
     </div>
   </header>
 
   <main class="wrap">
     <section class="panel" aria-labelledby="form-title">
       <h1 id="form-title">Новое уведомление</h1>
+      {% if error %}
+        <div class="notice notice-error" role="alert">{{ error }}</div>
+      {% endif %}
+      {% for status, detail in get_flashed_messages(with_categories=true) %}
+        <div class="notice notice-{{ status }}" role="status">
+          <strong>{{ statuses[status] }}</strong>
+          <span>{{ detail }}</span>
+        </div>
+      {% endfor %}
       {% set telegram = values.get('channel') == 'telegram' %}
       <form method="post" enctype="multipart/form-data" id="notification">
+        <input type="hidden" name="form_token" value="{{ form_token }}">
         <div class="pair">
           <div class="field">
             <label for="channel">Канал отправки</label>

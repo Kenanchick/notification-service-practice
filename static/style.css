@@ -66,3 +66,10 @@ button:disabled { opacity: .7; cursor: wait; }
   .panel { padding: 17px; }
   .pair { grid-template-columns: 1fr; gap: 0; }
 }
+
+.mode { color: var(--muted); font-size: .875rem; }
+.notice { padding: 10px 12px; margin-bottom: 16px; border: 1px solid #c9d6ec; border-radius: 5px; background: #edf4ff; }
+.notice strong { display: block; }
+.notice-error { background: #fff1ef; border-color: #edc0b9; color: #861f17; }
+.notice-sent { background: #edf8ef; border-color: #b6d9c0; color: #1d5e36; }
+.notice-unknown { background: #fff7e6; border-color: #e3c782; color: #684908; }
