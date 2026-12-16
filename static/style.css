@@ -73,3 +73,20 @@ button:disabled { opacity: .7; cursor: wait; }
 .notice-error { background: #fff1ef; border-color: #edc0b9; color: #861f17; }
 .notice-sent { background: #edf8ef; border-color: #b6d9c0; color: #1d5e36; }
 .notice-unknown { background: #fff7e6; border-color: #e3c782; color: #684908; }
+
+.header-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; }
+.header a { color: var(--blue); font-size: .94rem; }
+.panel + .panel { margin-top: 16px; }
+.empty { color: var(--muted); margin: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #f2f5f9; color: #364861; font-weight: 650; }
+tbody tr:last-child td { border-bottom: 0; }
+.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.address { overflow-wrap: anywhere; min-width: 90px; }
+.status-text { font-weight: 600; }
+.status-sent { color: #20643a; }
+.status-error { color: #94251c; }
+.status-unknown { color: #715108; }
+.status-demo { color: #30518a; }

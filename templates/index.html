@@ -11,7 +11,10 @@
   <header class="header">
     <div class="wrap header-inner">
       <span class="app-name">Уведомления</span>
-      <span class="mode">{{ 'Демонстрационный режим' if mode == 'demo' else 'Реальная отправка' }}</span>
+      <div class="header-links">
+        <span class="mode">{{ 'Демонстрационный режим' if mode == 'demo' else 'Реальная отправка' }}</span>
+        <a href="#history">Журнал</a>
+      </div>
     </div>
   </header>
 
@@ -67,6 +70,32 @@
 
         <button type="submit" id="send-button">Отправить</button>
       </form>
+    </section>
+    <section class="panel" id="history" aria-labelledby="history-title">
+      <h2 id="history-title">Журнал отправки</h2>
+      {% if journal_error %}
+        <p class="empty">Не удалось прочитать журнал.</p>
+      {% elif rows %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Дата и время</th><th scope="col">Канал</th><th scope="col">Получатель</th><th scope="col">Результат</th></tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td class="date"><time datetime="{{ row.time }}">{{ row.display_time }}</time></td>
+                  <td>{{ channels.get(row.channel, row.channel) }}</td>
+                  <td class="address">{{ row.recipient }}</td>
+                  <td class="status-text status-{{ row.status }}">{{ statuses.get(row.status, row.status) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty">Записей пока нет.</p>
+      {% endif %}
     </section>
   </main>
 </body>

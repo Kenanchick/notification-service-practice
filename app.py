@@ -7,7 +7,8 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from delivery import send_notification
-from notification import MAX_FILE_SIZE, read_notification
+from journal import Journal
+from notification import CHANNELS, MAX_FILE_SIZE, read_notification
 from settings import load_settings
 
 ROOT = Path(__file__).resolve().parent
@@ -19,9 +20,10 @@ STATUSES = {
 }
 
 
-def create_app() -> Flask:
+def create_app(log_path: Path | None = None) -> Flask:
     config_path = os.environ.get("NOTIFICATIONS_CONFIG")
     settings = load_settings(Path(config_path) if config_path else ROOT / "config.toml", required=bool(config_path))
+    journal = Journal(log_path if log_path is not None else ROOT / "data" / "notifications.jsonl")
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=secrets.token_hex(32),
@@ -32,9 +34,16 @@ def create_app() -> Flask:
 
     def page(values=None, error=None):
         token = session.setdefault("form_token", secrets.token_hex(32))
+        try:
+            rows = journal.recent()
+            journal_error = False
+        except OSError:
+            rows = []
+            journal_error = True
         return render_template(
             "index.html", values=values or {}, error=error, form_token=token,
-            mode=settings.mode, statuses=STATUSES,
+            mode=settings.mode, statuses=STATUSES, channels=CHANNELS,
+            rows=rows, journal_error=journal_error,
         )
 
     @app.get("/")
@@ -52,8 +61,18 @@ def create_app() -> Flask:
         except ValueError as exc:
             return page(request.form, str(exc)), 400
 
+        try:
+            journal.prepare()
+        except OSError:
+            return page(request.form, "Журнал недоступен. Проверьте права на папку data."), 503
+
         result = send_notification(notification, settings)
-        flash(result.detail, result.status)
+        try:
+            journal.append(notification, result)
+        except OSError:
+            flash(f"{result.detail} Не удалось сохранить запись в журнале.", "unknown")
+        else:
+            flash(result.detail, result.status)
         return redirect(url_for("index"), code=303)
 
     @app.errorhandler(RequestEntityTooLarge)
